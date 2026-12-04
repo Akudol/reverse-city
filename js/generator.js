@@ -5,11 +5,11 @@
   'use strict';
 
   RC.DIFF = {
-    easy:   { label: '见习', nChars: 5, deaths: [1, 1], world: [3, 3], optional: 1, forbids: [1, 1], exact: 1, slack: 5, cap: 3,
+    easy:   { label: '简单', nChars: 5, deaths: [1, 1], world: [3, 3], optional: 1, forbids: [1, 1], exact: 1, slack: 5, cap: 3,
               maxDepth: 2, seedP: [0.3, 0.6, 1], decoys: 3, maxTraces: 8, events: [8, 15], extraFled: 0 },
-    normal: { label: '正式', nChars: 6, deaths: [1, 2], world: [4, 5], optional: 2, forbids: [1, 2], exact: 2, slack: 3, cap: 3,
+    normal: { label: '普通', nChars: 6, deaths: [1, 2], world: [4, 5], optional: 2, forbids: [1, 2], exact: 2, slack: 3, cap: 3,
               maxDepth: 3, seedP: [0.2, 0.45, 0.75, 1], decoys: 4, maxTraces: 11, events: [14, 23], extraFled: 0.35 },
-    hard:   { label: '大师', nChars: 7, deaths: [2, 2], world: [5, 6], optional: 2, forbids: [2, 2], exact: 3, slack: 2, cap: 2,
+    hard:   { label: '困难', nChars: 7, deaths: [2, 2], world: [5, 6], optional: 2, forbids: [2, 2], exact: 3, slack: 2, cap: 2,
               maxDepth: 4, seedP: [0.15, 0.35, 0.6, 0.8, 1], decoys: 4, maxTraces: 13, events: [18, 28], extraFled: 0.5 },
   };
 

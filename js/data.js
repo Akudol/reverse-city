@@ -38,23 +38,23 @@
   RC.isSeedable = (f) => /^(has|driven|knows|secret|hate|trait)\|/.test(f);
 
   RC.TRAITS = {
-    '仁慈': '心怀仁慈',
-    '巧手': '手很巧，偷东西不会被发觉',
+    '仁慈': '心肠好',
+    '巧手': '会扒窃',
   };
 
-  // 把事实翻译成中文
+  // 把事实翻译成大白话
   RC.factText = function (f, nm) {
     const p = RC.parseFact(f);
     switch (p[0]) {
-      case 'has': return `${nm(p[1])}持有【${p[2]}】`;
-      case 'driven': return `${nm(p[1])}有了动手的理由`;
+      case 'has': return `${nm(p[1])}有【${p[2]}】`;
+      case 'driven': return `${nm(p[1])}愿意动手`;
       case 'knows': return `${nm(p[1])}知道${nm(p[2])}的秘密`;
-      case 'secret': return `${nm(p[1])}藏着一个秘密`;
-      case 'hate': return `${nm(p[1])}憎恨${nm(p[2])}`;
+      case 'secret': return `${nm(p[1])}有秘密`;
+      case 'hate': return `${nm(p[1])}恨${nm(p[2])}`;
       case 'trait': return `${nm(p[1])}${RC.TRAITS[p[2]] || p[2]}`;
       case 'w': return RC.WORLD[p[1]].short;
       case 'dead': return `${nm(p[1])}死在${p[2]}`;
-      case 'saved': return `${nm(p[1])}活了下来（离城或藏身）`;
+      case 'saved': return `${nm(p[1])}活下来`;
     }
     return f;
   };
@@ -106,10 +106,10 @@
     req: (b) => [F.has(b.A, '毒药'), F.drv(b.A)], prod: (b) => [F.dead(b.B, b.Y)],
     fate: { who: 'B', type: 'dead' },
     text: (b, n) => `${n(b.A)}在${b.Y}毒死了${n(b.B)}。` });
-  def({ id: 'trapped', name: '灾夜困在此处', loc: '@Y', roles: ['A'], usesLoc: true, onlyLast: true,
+  def({ id: 'trapped', name: '最后一夜困在这里', loc: '@Y', roles: ['A'], usesLoc: true, onlyLast: true,
     req: () => [], prod: (b) => [F.dead(b.A, b.Y)],
     fate: { who: 'A', type: 'dead' },
-    text: (b, n) => `灾夜降临时，${n(b.A)}正在${b.Y}，没能逃出来。` });
+    text: (b, n) => `最后一夜，${n(b.A)}正在${b.Y}，没能逃出来。` });
 
   // 逃生 / 藏身
   def({ id: 'flee_boat', name: '驾船出逃', loc: '港口', roles: ['A'],
@@ -127,7 +127,7 @@
   def({ id: 'hide_crypt', name: '躲进神庙地窖', loc: '神庙', roles: ['A'], onlyLast: true,
     req: (b) => [F.has(b.A, '神庙钥匙')], prod: (b) => [F.saved(b.A), F.w('crypt_used')],
     fate: { who: 'A', type: 'hidden' },
-    text: (b, n) => `灾夜降临前，${n(b.A)}用钥匙打开神庙地窖，躲了进去。` });
+    text: (b, n) => `最后一夜来临前，${n(b.A)}用钥匙打开神庙地窖，躲了进去。` });
 
   // 动机与情报
   def({ id: 'bribe', name: '收买', loc: '酒馆', roles: ['A', 'B'],

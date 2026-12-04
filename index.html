@@ -13,54 +13,37 @@
     <div id="cityline" class="sub"></div>
   </div>
   <div class="daybox">
-    <div class="daylabel">时间倒流中</div>
     <div id="daynum" class="daynum"></div>
+    <div class="sub">时间往回走</div>
   </div>
-  <div class="sandbox" title="时之沙：这一局最多还能安排多少件事">
-    <div class="daylabel">时之沙</div>
-    <div id="sand" class="sand"></div>
-  </div>
+  <div id="sand" class="sandtext"></div>
   <div class="actions">
-    <button id="btnAdvance" class="primary"></button>
-    <button id="btnSeal" class="seal">封存时间线</button>
     <button id="btnUndo" title="撤销上一步（Ctrl+Z）">撤销</button>
-    <button id="btnHint" title="看一眼参考解里的一件事">神谕</button>
-    <button id="btnRules">规则</button>
-    <button id="btnMenu">菜单</button>
+    <button id="btnDone" class="done">完成</button>
+    <button id="btnNext" class="primary"></button>
+    <div class="more">
+      <button id="btnMore" title="更多">⋯</button>
+      <div id="moreMenu" class="menu hidden">
+        <button data-act="hint">提示一步</button>
+        <button data-act="chain">查看来龙去脉</button>
+        <button data-act="rules">规则</button>
+        <button data-act="restart">这一局重新开始</button>
+        <button data-act="menu">回到主菜单</button>
+      </div>
+    </div>
   </div>
 </header>
 
 <main id="board">
-  <aside id="left">
-    <section>
-      <h2>废墟中的痕迹 <span class="hint">铁定的事实，每条都要有原因</span></h2>
-      <ul id="traces" class="list"></ul>
-    </section>
-    <section>
-      <h2>结局里的空白 <span class="hint">让他们活下来</span></h2>
-      <ul id="rescues" class="list"></ul>
-    </section>
-  </aside>
-
-  <section id="center">
+  <aside id="todo"></aside>
+  <section id="work">
     <div id="coach" class="hidden"></div>
-    <div id="timelineWrap"><table id="timeline"></table></div>
     <div id="options"></div>
+    <div id="schedule"></div>
   </section>
-
-  <aside id="right">
-    <div class="tabs">
-      <button data-tab="needs" class="tab on">未闭合的前提</button>
-      <button data-tab="chain" class="tab">因果链</button>
-    </div>
-    <div id="rightBody"></div>
-  </aside>
 </main>
 
-<footer id="chars"></footer>
-
 <div id="toast" class="hidden"></div>
-
 <div id="modal" class="hidden"><div class="modal-card" id="modalCard"></div></div>
 
 <script src="js/data.js"></script>

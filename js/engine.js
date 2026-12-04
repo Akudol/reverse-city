@@ -4,7 +4,7 @@
 (function (RC) {
   'use strict';
 
-  const FATE_WORD = { dead: '死去', fled: '离城', hidden: '藏进地窖' };
+  const FATE_WORD = { dead: '死', fled: '离开城', hidden: '躲进地窖' };
 
   // 根据谜题生成约束上下文（引擎与生成器共用 check）
   RC.makeCtx = function (puzzle) {
@@ -42,41 +42,41 @@
   // st 需要: slots{day:{cid:pid}}, dayCount{day}, fates{cid:{type,day}}, uniqueProd{fact:{day}}
   RC.check = function (ctx, st, tpl, b, day) {
     const nm = ctx.nm;
-    if (tpl.onlyLast && day !== ctx.days) return `只能发生在灾夜（第 ${ctx.days} 天）`;
-    if ((st.dayCount[day] || 0) >= ctx.dayCap) return `第 ${day} 天已经发生了 ${ctx.dayCap} 件事，时间线承受不住更多了`;
+    if (tpl.onlyLast && day !== ctx.days) return `只能安排在最后一天（第 ${ctx.days} 天）`;
+    if ((st.dayCount[day] || 0) >= ctx.dayCap) return `第 ${day} 天已经排满了（一天最多 ${ctx.dayCap} 件事）`;
     const ps = participants(tpl, b);
-    if (new Set(ps).size !== ps.length) return '同一个人不能同时扮演两个角色';
+    if (new Set(ps).size !== ps.length) return '同一个人不能既做这件事又被做这件事';
     const fateWho = tpl.fate ? b[tpl.fate.who] : null;
     for (const p of ps) {
       const slot = st.slots[day] && st.slots[day][p];
-      if (slot !== undefined) return `${nm(p)}这天已经在${st.slotLoc[day][p]}了，不能分身`;
+      if (slot !== undefined) return `${nm(p)}这天已经在${st.slotLoc[day][p]}了，一个人一天只能做一件事`;
       const f = st.fates[p];
-      if (f && day >= f.day) return `${nm(p)}在第 ${f.day} 天已经${FATE_WORD[f.type]}`;
+      if (f && day >= f.day) return `${nm(p)}第 ${f.day} 天就已经${FATE_WORD[f.type]}了`;
     }
     if (fateWho) {
-      if (st.fates[fateWho]) return `${nm(fateWho)}的结局已经写定`;
+      if (st.fates[fateWho]) return `${nm(fateWho)}的下场已经定了`;
       for (const d in st.slots) {
         if (+d > day && st.slots[d][fateWho] !== undefined) {
-          return `${nm(fateWho)}第 ${d} 天还要在${st.slotLoc[d][fateWho]}出现，不能在那之前${FATE_WORD[tpl.fate.type]}`;
+          return `${nm(fateWho)}第 ${d} 天还要在${st.slotLoc[d][fateWho]}做事，不能更早${FATE_WORD[tpl.fate.type]}`;
         }
       }
     }
     for (const f of tpl.prod(b)) {
       const p = RC.parseFact(f);
-      if (ctx.forbids.has(f)) return `与痕迹矛盾：${RC.WORLD[p[1]].forbid}`;
-      if (RC.isUnique(f) && st.uniqueProd[f]) return `这件事已经发生过（第 ${st.uniqueProd[f].day} 天），不会再发生一次`;
-      if (ctx.exactOf[f] && ctx.exactOf[f] !== day) return `痕迹写明这件事发生在第 ${ctx.exactOf[f]} 天`;
+      if (ctx.forbids.has(f)) return `不能发生：线索说「${RC.WORLD[p[1]].forbid.replace(/。$/, '')}」`;
+      if (RC.isUnique(f) && st.uniqueProd[f]) return `这件事第 ${st.uniqueProd[f].day} 天已经发生过了，只会发生一次`;
+      if (ctx.exactOf[f] && ctx.exactOf[f] !== day) return `线索写明这件事在第 ${ctx.exactOf[f]} 天`;
       if (p[0] === 'dead') {
         const x = p[1];
-        if (x === ctx.mustSave) return `${nm(x)}是你必须救下的人`;
+        if (x === ctx.mustSave) return `${nm(x)}是你一定要救的人`;
         if (ctx.protect.has(x)) return `${nm(x)}不能死`;
-        if (ctx.savedTrace.has(x)) return `痕迹表明${nm(x)}不知所踪，并没有死`;
+        if (ctx.savedTrace.has(x)) return `线索说${nm(x)}失踪了，没有死`;
         if (ctx.deathTrace[x] && ctx.deathTrace[x] !== f) {
-          return `痕迹写明${nm(x)}死在${RC.parseFact(ctx.deathTrace[x])[2]}`;
+          return `线索说${nm(x)}死在${RC.parseFact(ctx.deathTrace[x])[2]}`;
         }
       }
       if (p[0] === 'saved' && ctx.deathTrace[p[1]]) {
-        return `痕迹写明${nm(p[1])}死在${RC.parseFact(ctx.deathTrace[p[1]])[2]}`;
+        return `线索说${nm(p[1])}死在${RC.parseFact(ctx.deathTrace[p[1]])[2]}`;
       }
     }
     return null;
@@ -167,7 +167,7 @@
     sandLeft() { return this.puzzle.sand - this.placements.length; }
 
     canPlace(tplId, b) {
-      if (this.sandLeft() <= 0) return '时之沙已经用尽';
+      if (this.sandLeft() <= 0) return '能安排的事件已经用完了';
       return RC.check(this.ctx, this.st, RC.TPL[tplId], b, this.day);
     }
 
@@ -182,7 +182,7 @@
     // 只能移除当天的事件
     remove(pid) {
       const pl = this.placements[pid];
-      if (!pl || pl.day !== this.day) return '只能撤回今天安排的事件';
+      if (!pl || pl.day !== this.day) return '只能撤掉今天安排的事';
       this.pushHistory();
       this.placements = this.placements.filter((_, i) => i !== pid);
       this.rebuild();
@@ -204,14 +204,14 @@
     doomReason(n) {
       if (n.closedBy !== null) return null;
       const st = this.st, nm = this.ctx.nm;
-      if (n.exact) { if (n.exact > this.day) return `指定的第 ${n.exact} 天已经过去`; }
+      if (n.exact) { if (n.exact > this.day) return `第 ${n.exact} 天已经过去了`; }
       else if (n.before <= 1) return '已经没有更早的日子了';
       else if (n.before - 1 < 1) return '已经没有更早的日子了';
-      if (RC.isUnique(n.fact) && st.uniqueProd[n.fact]) return `这件事只能发生一次，它已经发生在第 ${st.uniqueProd[n.fact].day} 天`;
+      if (RC.isUnique(n.fact) && st.uniqueProd[n.fact]) return `这件事只会发生一次，已经安排在第 ${st.uniqueProd[n.fact].day} 天了，太晚`;
       const p = RC.parseFact(n.fact);
       if (p[0] === 'dead' || p[0] === 'saved') {
         const f = st.fates[p[1]];
-        if (f) return `${nm(p[1])}的结局已经写定（第 ${f.day} 天${FATE_WORD[f.type]}）`;
+        if (f) return `${nm(p[1])}第 ${f.day} 天已经${FATE_WORD[f.type]}了`;
       }
       // 前提要求在 before 之前成立，但当前日已经 >= before 之后无法再回到更早… 当前日总 <= before，故这里不判
       return null;
