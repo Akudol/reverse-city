@@ -97,7 +97,10 @@
       else later.push(n);
     }
     const tut = G.puzzle.tutorial;
-    const rank = (n) => (n.exact === G.day ? 0 : n.src === 'trace' ? (tut ? 2 : 1) : n.src === 'rescue' ? (n.optional ? 3 : (tut ? 1 : 2)) : 4);
+    // 教学关的顺序跟着引导走：先钟楼，再救阿岚，最后才是港口的船
+    const rank = tut
+      ? (n) => (n.exact === G.day ? 0 : n.src === 'trace' && n.traceIdx === 0 ? 1 : n.src === 'rescue' ? 2 : n.src === 'trace' ? 3 : 4)
+      : (n) => (n.exact === G.day ? 0 : n.src === 'trace' ? 1 : n.src === 'rescue' ? (n.optional ? 3 : 2) : 4);
     today.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
     later.sort((a, b) => b.before - a.before);
     const done = all.filter((n) => !isOpen(n) && n.closedBy !== 'init');
